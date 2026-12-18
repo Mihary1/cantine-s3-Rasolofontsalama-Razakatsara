@@ -1,4 +1,4 @@
-# Journal de travail : ETU<numéro>
+# Journal de travail : ETU4791
 
 > Copiez ce fichier dans `journal/` sous le nom `journal-ETU<numéro>.md` (avec votre numéro d'étudiant), puis remplissez-le au fil du travail.
 
@@ -14,8 +14,9 @@ Une ligne par tâche (ou par correction importante).
 
 | Date | Tâche | Hash du commit | Jeux d'essai vérifiés (numéros) | Relecture croisée (qui a relu, remarque) |
 |---|---|---|---|---|
-| 2026-12-18 | T1 — route `POST /reserver`, lecture du formulaire, enregistrement avec montant 0 et réaffichage | cdd3a5c |  | Camille (les fonctions n'ont pas ete mis dans src)|
-| 2026-12-18 | T2 — R1 (nom, couverts et menu) et R2 (format, existence et durée des dates) dans `ReservationController` |  | N1-01, N1-11 | Camille () |
+| 2026-12-18 | T1 - route `POST /reserver`, lecture du formulaire, enregistrement avec montant 0 et réaffichage | cdd3a5c |  | Camille (les fonctions n'ont pas ete mis dans src)|
+| 2026-12-18 | T2 - R1 (nom, couverts et menu) et R2 (format, existence et durée des dates) dans `ReservationController` | b39ea76 | N1-01, N1-11 | Camille () |
+|2026-12-18|T4 - Test des codes | |N1-03, N1-17|Camille|
 
 ## Difficultés rencontrées
 
