@@ -1,0 +1,194 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Database;
+use DateTime;
+use PDO;
+use Throwable;
+
+class ReservationController
+{
+    public static function reserver(): void
+    {
+        $pdo = Database::connexion();
+        $donnees = \Flight::request()->data->getData();
+
+        $saisie = [
+            'client' => $donnees['client'] ?? '',
+            'menu' => $donnees['menu'] ?? '',
+            'couverts' => $donnees['couverts'] ?? '',
+            'date_debut' => $donnees['date_debut'] ?? '',
+            'date_fin' => $donnees['date_fin'] ?? '',
+        ];
+        $dateJour = (string) ($donnees['date_jour'] ?? '2026-03-02');
+        $client = trim((string) $saisie['client']);
+        $menu = (string) $saisie['menu'];
+        $couvertsTexte = trim((string) $saisie['couverts']);
+        $dateDebut = (string) $saisie['date_debut'];
+        $dateFin = (string) $saisie['date_fin'];
+
+        $message = null;
+        $type = 'succes';
+
+        $erreurR1 = self::verifierR1($pdo, $client, $menu, $couvertsTexte);
+        if ($erreurR1 !== null) {
+            $message = $erreurR1;
+            $type = 'erreur';
+        }
+
+        if ($message === null) {
+            $erreurR2 = self::verifierR2($dateDebut, $dateFin);
+            if ($erreurR2 !== null) {
+                $message = $erreurR2;
+                $type = 'erreur';
+            }
+        }
+
+        if ($message === null) {
+            $erreurR3 = self::verifierR3($dateDebut, $dateJour);
+            if ($erreurR3 !== null) {
+                $message = $erreurR3;
+                $type = 'erreur';
+            }
+        }
+
+        if ($message === null) {
+            $erreurR4 = self::verifierR4($dateDebut, $dateFin, (int) $couvertsTexte, $pdo);
+            if ($erreurR4 !== null) {
+                $message = $erreurR4;
+                $type = 'erreur';
+            }
+        }
+
+        if ($message === null) {
+            try {
+                $stmt = $pdo->prepare(
+                    'INSERT INTO reservations
+                        (client, menu, couverts, date_debut, date_fin, montant, statut,
+                         date_reservation, date_annulation, remboursement)
+                     VALUES
+                        (:client, :menu, :couverts, :date_debut, :date_fin, 0, :statut,
+                         :date_reservation, NULL, 0)'
+                );
+                $stmt->execute([
+                    ':client' => $client,
+                    ':menu' => $menu,
+                    ':couverts' => (int) $couvertsTexte,
+                    ':date_debut' => $dateDebut,
+                    ':date_fin' => $dateFin,
+                    ':statut' => 'confirmee',
+                    ':date_reservation' => $dateJour,
+                ]);
+                $message = 'Réservation enregistrée.';
+            } catch (Throwable $e) {
+                $message = 'Impossible d\'enregistrer la réservation.';
+                $type = 'erreur';
+            }
+        }
+
+        \Flight::render('accueil', [
+            'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+            'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+            'message' => $message,
+            'type' => $type,
+            'saisie' => $saisie,
+            'dateJour' => $dateJour,
+        ]);
+    }
+
+    public static function verifierR1(PDO $pdo, string $client, string $menu, string $couvertsTexte): ?string
+    {
+        $stmtMenu = $pdo->prepare('SELECT COUNT(*) FROM menus WHERE code = :code');
+        $stmtMenu->execute([':code' => $menu]);
+        $menuExiste = (int) $stmtMenu->fetchColumn() === 1;
+
+        if (
+            mb_strlen($client) < 1
+            || mb_strlen($client) > 40
+            || !preg_match('/^[0-9]+$/D', $couvertsTexte)
+            || (int) $couvertsTexte < 1
+            || (int) $couvertsTexte > 50
+            || !$menuExiste
+        ) {
+            return 'R1 : saisies incorrectes.';
+        }
+
+        return null;
+    }
+
+    public static function verifierR2(string $dateDebut, string $dateFin): ?string
+    {
+        $debut = DateTime::createFromFormat('!Y-m-d', $dateDebut);
+        $fin = DateTime::createFromFormat('!Y-m-d', $dateFin);
+
+        if (
+            $debut === false
+            || $fin === false
+            || $debut->format('Y-m-d') !== $dateDebut
+            || $fin->format('Y-m-d') !== $dateFin
+        ) {
+            return 'R2 : les dates sont incorrectes.';
+        }
+
+        if ($fin < $debut) {
+            return 'R2 : la date de fin est avant la date de début.';
+        }
+
+        $duree = (int) $debut->diff($fin)->format('%r%a') + 1;
+        if ($duree > 5) {
+            return 'R2 : la durée maximale est de 5 jours.';
+        }
+
+        return null;
+    }
+
+    public static function verifierR3(string $dateDebut, string $dateJour): ?string
+    {
+        $debut = DateTime::createFromFormat('!Y-m-d', $dateDebut);
+        $jour = DateTime::createFromFormat('!Y-m-d', $dateJour);
+        if ($debut === false || $jour === false) {
+            return 'R3 : la date du jour ou la date de début est incorrecte.';
+        }
+
+        $ecart = (int) $jour->diff($debut)->format('%r%a');
+        if ($debut <= $jour || $ecart < 2) {
+            return 'R3 : Le premier jour doit être au moins 2 jours après la date du jour.';
+        }
+
+        return null;
+    }
+
+    public static function verifierR4(string $dateDebut, string $dateFin, int $couverts, PDO $pdo): ?string
+    {
+        $jour = DateTime::createFromFormat('!Y-m-d', $dateDebut);
+        $fin = DateTime::createFromFormat('!Y-m-d', $dateFin);
+
+        if ($jour === false || $fin === false) {
+            return 'R2 : les dates sont incorrectes.';
+        }
+
+        while ($jour <= $fin) {
+            $date = $jour->format('Y-m-d');
+            $stmt = $pdo->prepare(
+                "SELECT COALESCE(SUM(couverts), 0)
+                 FROM reservations
+                 WHERE statut = 'confirmee'
+                   AND date_debut <= :date
+                   AND date_fin >= :date"
+            );
+            $stmt->execute([':date' => $date]);
+            $total = (int) $stmt->fetchColumn();
+
+            if ($total + $couverts > 120) {
+                return 'R4 : La capacité maximale de 120 couverts est dépassée le ' . $date;
+            }
+
+            $jour->modify('+1 day');
+        }
+
+        return null;
+    }
+}

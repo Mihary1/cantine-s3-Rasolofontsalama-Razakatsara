@@ -14,9 +14,8 @@ Une ligne par tâche (ou par correction importante).
 
 | Date | Tâche | Hash du commit | Jeux d'essai vérifiés (numéros) | Relecture croisée (qui a relu, remarque) |
 |---|---|---|---|---|
-|2026-12-18 15:02|| Dépot créé| | |
-| | | | | |
-| | | | | |
+| 2026-12-18 | T1 — route `POST /reserver`, lecture du formulaire, enregistrement avec montant 0 et réaffichage | cdd3a5c |  | Camille (les fonctions n'ont pas ete mis dans src)|
+| 2026-12-18 | T2 — R1 (nom, couverts et menu) et R2 (format, existence et durée des dates) dans `ReservationController` |  | N1-01, N1-11 | Camille () |
 
 ## Difficultés rencontrées
 
