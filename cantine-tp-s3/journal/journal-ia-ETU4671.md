@@ -14,7 +14,7 @@ Une ligne par demande.
 | N° | Date | Outil | Demande (résumé) | Réponse : gardée, modifiée ou rejetée (pourquoi) | Vérification faite | Hash du commit |
 |---|---|---|---|---|---|---|
 | 1 |2026-12-18 |Chatgpt|La fonction diff  |difference entre les dates | |6e1f89f |
-| 2 | | | | | | |
+| 2 | || | | | |
 
 ## Bilan personnel
 
