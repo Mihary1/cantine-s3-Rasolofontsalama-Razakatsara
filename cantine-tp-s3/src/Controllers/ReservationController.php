@@ -259,4 +259,85 @@ class ReservationController
 
         return null;
     }
+
+    // R5 : Calculer le prix de base et la majoration express
+    public static function calculerR5($couverts, $dateDebut, $dateFin, $dateJour, $prixCouvert)
+    {
+        // Calculer le nombre de jours de réservation
+        $debut = new DateTime($dateDebut);
+        $fin = new DateTime($dateFin);
+
+        $nbJours = $debut->diff($fin)->days + 1;
+
+        // Calculer le nombre total de repas
+        $repas = $couverts * $nbJours;
+
+        // Prix de base
+        $prixBase = $repas * $prixCouvert;
+
+        // Calculer l'écart entre la date du jour et le début
+        $jour = new DateTime($dateJour);
+        $ecart = $jour->diff($debut)->days;
+
+        // Majoration express entre 2 et 4 jours
+        if ($ecart >= 2 && $ecart <= 4) {
+            $majoration = intdiv($prixBase * 10, 100);
+            $prixBase = $prixBase + $majoration;
+        }
+
+        return $prixBase;
+    }
+
+
+    // R6 : Remise de 10 % si le nombre de repas est supérieur ou égal à 100
+    public static function calculerR6($montant, $couverts, $dateDebut, $dateFin)
+    {
+        $debut = new DateTime($dateDebut);
+        $fin = new DateTime($dateFin);
+
+        $nbJours = $debut->diff($fin)->days + 1;
+
+        $repas = $couverts * $nbJours;
+
+        if ($repas >= 100) {
+            $remise = intdiv($montant * 10, 100);
+            $montant = $montant - $remise;
+        }
+
+        return $montant;
+    }
+
+
+    // R7 : Arrondir à la centaine supérieure
+    public static function calculerR7($montant)
+    {
+        return intdiv($montant + 99, 100) * 100;
+    }
+
+
+    // Fonction qui applique R5, R6 et R7
+    public static function calculerMontant($couverts, $dateDebut, $dateFin, $dateJour, $prixCouvert)
+    {
+        // R5
+        $montant = self::calculerR5(
+            $couverts,
+            $dateDebut,
+            $dateFin,
+            $dateJour,
+            $prixCouvert
+        );
+
+        // R6
+        $montant = self::calculerR6(
+            $montant,
+            $couverts,
+            $dateDebut,
+            $dateFin
+        );
+
+        // R7
+        $montant = self::calculerR7($montant);
+
+        return $montant;
+    }
 }
