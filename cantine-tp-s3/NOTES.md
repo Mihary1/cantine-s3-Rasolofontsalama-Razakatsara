@@ -88,9 +88,11 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 1
 
-1. 
-2. 
-3. 
+1. Les contrôles du navigateur ne suffisent pas, car ils peuvent être contournés ou modifiés. Il faut donc vérifier les données côté PHP avant de les enregistrer
+
+2. Dans R4, on compte uniquement les réservations confirmées grâce à `statut = 'confirmee'`. Sinon, les réservations annulées seraient aussi comptées et pourraient bloquer des places inutilement
+
+3. L'ordre permet de traiter les erreurs une par une, toujours dans le même ordre : R1, R2, R3 puis R4. Par exemple, si plusieurs erreurs sont présentes, R1 s'affiche en premier
 
 ### Niveau 2
 
