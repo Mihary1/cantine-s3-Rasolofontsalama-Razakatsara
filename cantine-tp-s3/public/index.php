@@ -26,4 +26,8 @@ Flight::route('POST /reserver', function () {
     ReservationController::reserver();
 });
 
+Flight::route('POST /annuler/@id', function (string $id) {
+    ReservationController::annuler($id);
+});
+
 Flight::start();

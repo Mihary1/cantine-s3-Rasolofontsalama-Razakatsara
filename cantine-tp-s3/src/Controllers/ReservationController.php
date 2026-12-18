@@ -11,6 +11,74 @@ use Throwable;
 
 class ReservationController
 {
+    public static function annuler(string $id): void
+    {
+        $pdo = Database::connexion();
+        $donnees = \Flight::request()->data->getData();
+        $dateJour = (string) ($donnees['date_jour'] ?? '');
+
+        $stmt = $pdo->prepare('SELECT * FROM reservations WHERE id = :id');
+        $stmt->execute([':id' => $id]);
+        $reservation = $stmt->fetch();
+
+        if ($reservation === false) {
+            $message = 'R8 : numéro de réservation inconnu.';
+            $type = 'erreur';
+        } elseif ($reservation['statut'] === 'annulee') {
+            $message = 'R8 : réservation déjà annulée.';
+            $type = 'erreur';
+        } else {
+            $jour = DateTime::createFromFormat('!Y-m-d', $dateJour);
+            $debut = DateTime::createFromFormat('!Y-m-d', (string) $reservation['date_debut']);
+            $dateJourValide = $jour !== false && $jour->format('Y-m-d') === $dateJour;
+
+            if (!$dateJourValide || $debut === false) {
+                $message = 'R8 : date du jour incorrecte.';
+                $type = 'erreur';
+            } else {
+                $ecart = (int) $jour->diff($debut)->format('%r%a');
+
+                if ($ecart < 0) {
+                    $message = 'R8 : la réservation a déjà commencé.';
+                    $type = 'erreur';
+                } else {
+                    $pourcentage = 0;
+                    if ($ecart >= 7) {
+                        $pourcentage = 100;
+                    } elseif ($ecart >= 3) {
+                        $pourcentage = 50;
+                    }
+
+                    $remboursement = intdiv((int) $reservation['montant'] * $pourcentage, 100);
+                    $update = $pdo->prepare(
+                        "UPDATE reservations
+                         SET statut = 'annulee',
+                             date_annulation = :date_annulation,
+                             remboursement = :remboursement
+                         WHERE id = :id"
+                    );
+                    $update->execute([
+                        ':date_annulation' => $dateJour,
+                        ':remboursement' => $remboursement,
+                        ':id' => $id,
+                    ]);
+
+                    $message = 'Réservation annulée. Remboursement : ' . number_format($remboursement, 0, '', ' ') . ' Ar';
+                    $type = 'succes';
+                }
+            }
+        }
+
+        \Flight::render('accueil', [
+            'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+            'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+            'message' => $message,
+            'type' => $type,
+            'saisie' => [],
+            'dateJour' => $dateJour,
+        ]);
+    }
+
     public static function reserver(): void
     {
         $pdo = Database::connexion();
