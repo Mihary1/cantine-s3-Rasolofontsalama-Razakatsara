@@ -16,8 +16,9 @@ Une ligne par tâche (ou par correction importante).
 |---|---|---|---|---|
 | 2026-12-18 | T1 - route `POST /reserver`, lecture du formulaire, enregistrement avec montant 0 et réaffichage | cdd3a5c |  | Camille (les fonctions n'ont pas ete mis dans src)|
 | 2026-12-18 | T2 - R1 (nom, couverts et menu) et R2 (format, existence et durée des dates) dans `ReservationController` | b39ea76 | N1-01, N1-11 | Camille () |
-|2026-12-18|T4 - Test des codes |4ec9aeb |N1-03, N1-17|Camille|
-|2026-12-18|T6 - gest d'annulation et calcul de remboursement| | ||
+|2026-12-18|T4 - Test des codes |4ec9aeb |N1-03, N1-17|Camille(tout fonctionne pour le moment)|
+|2026-12-18|T6 - gest d'annulation et calcul de remboursement| 7a9dbd2|N2-10, N2-11, N2-12 |Camille(Il y a un message d'erreur de r3 )|
+|2026-12-18|T6 - gestion d'annulation et calcul de remboursement| |N2-10, N2-11, N2-12 |Camille(Il y a un message d'erreur de r3 )|
 
 ## Difficultés rencontrées
 

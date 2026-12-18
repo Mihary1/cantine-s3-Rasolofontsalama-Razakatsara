@@ -133,12 +133,23 @@ class ReservationController
 
         if ($message === null) {
             try {
+                $stmtMenu = $pdo->prepare('SELECT prix FROM menus WHERE code = :code');
+                $stmtMenu->execute([':code' => $menu]);
+                $prixCouvert = (int) $stmtMenu->fetchColumn();
+                $montant = self::calculerMontant(
+                    (int) $couvertsTexte,
+                    $dateDebut,
+                    $dateFin,
+                    $dateJour,
+                    $prixCouvert
+                );
+
                 $stmt = $pdo->prepare(
                     'INSERT INTO reservations
                         (client, menu, couverts, date_debut, date_fin, montant, statut,
                          date_reservation, date_annulation, remboursement)
                      VALUES
-                        (:client, :menu, :couverts, :date_debut, :date_fin, 0, :statut,
+                        (:client, :menu, :couverts, :date_debut, :date_fin, :montant, :statut,
                          :date_reservation, NULL, 0)'
                 );
                 $stmt->execute([
@@ -147,10 +158,12 @@ class ReservationController
                     ':couverts' => (int) $couvertsTexte,
                     ':date_debut' => $dateDebut,
                     ':date_fin' => $dateFin,
+                    ':montant' => $montant,
                     ':statut' => 'confirmee',
                     ':date_reservation' => $dateJour,
                 ]);
-                $message = 'Réservation enregistrée.';
+                $montantAffiche = number_format($montant, 0, '', ' ');
+                $message = 'Réservation enregistrée. Montant : ' . $montantAffiche . ' Ar';
             } catch (Throwable $e) {
                 $message = 'Impossible d\'enregistrer la réservation.';
                 $type = 'erreur';
@@ -221,8 +234,8 @@ class ReservationController
             return 'R3 : la date du jour ou la date de début est incorrecte.';
         }
 
-        $ecart = (int) $jour->diff($debut)->format('%r%a');
-        if ($debut <= $jour || $ecart < 2) {
+        $ecart = intdiv($debut->getTimestamp() - $jour->getTimestamp(), 86400);
+        if ($ecart < 2) {
             return 'R3 : Le premier jour doit être au moins 2 jours après la date du jour.';
         }
 
