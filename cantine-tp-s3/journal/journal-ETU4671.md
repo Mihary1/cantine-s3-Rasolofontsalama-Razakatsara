@@ -15,9 +15,11 @@ Une ligne par tâche (ou par correction importante).
 |---|---|---|---|---|
 |2026-12-18|T3|6e1f89f  |n1-15,n1-16,n1-18 |Mihary,R3 applique le delai de 2 jours,R4 controle chaque jour de la periode  |
 |2026-12-18 |T4|01475cf|Teste de code | |
-| | | | | |
+|2026-12-18  |T5 |d37e4fd| |Mihary, remarque a corriger erreur R3 |
 
 ## Difficultés rencontrées
+
+
 
 (Un problème, la cause trouvée, la solution.)
 
