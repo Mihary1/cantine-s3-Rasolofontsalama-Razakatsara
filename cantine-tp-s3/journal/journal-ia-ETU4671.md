@@ -4,8 +4,8 @@
 > L'IA est autorisée **à condition d'être déclarée ici**. Un usage non déclaré est sanctionné par une note négative.
 > Aucun usage d'IA ? Écrivez « Aucun usage d'IA » dans la section ci-dessous et gardez le fichier.
 
-- **Nom et prénom** : RASOLOFONTSALAMA Zo Mihary Fitia
-- **Numéro d'étudiant** : ETU4791
+- **Nom et prénom** : RAZAKATSARA Heritia Camille
+- **Numéro d'étudiant** : ETU4671
 
 ## Usages de l'IA
 
@@ -13,7 +13,7 @@ Une ligne par demande.
 
 | N° | Date | Outil | Demande (résumé) | Réponse : gardée, modifiée ou rejetée (pourquoi) | Vérification faite | Hash du commit |
 |---|---|---|---|---|---|---|
-| 1 | | | | | | |
+| 1 |2026-12-18 |Chatgpt|La fonction diff  |difference entre les dates | |6e1f89f |
 | 2 | | | | | | |
 
 ## Bilan personnel
